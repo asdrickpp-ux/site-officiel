@@ -105,8 +105,9 @@ const toast=document.querySelector('.toast');let toastTimer;function showToast(t
     const scale=Math.max(ir.width/nw,ir.height/nh),dw=nw*scale,dh=nh*scale;
     const pos=getComputedStyle(photo).objectPosition.trim().split(/\s+/),px=percent(pos[0],.5),py=percent(pos[1]||pos[0],.5);
     const ox=(ir.width-dw)*px,oy=(ir.height-dh)*py;
-    const refW=184,refH=254;
-    const normalized=[[56/refW,53/refH],[158/refW,71/refH],[110/refW,173/refH],[8/refW,135/refH]];
+    // Points measured from the yellow-outlined card in the supplied hero screenshot.
+    const refW=720,refH=476;
+    const normalized=[[614/refW,280/refH],[702/refW,300/refH],[680/refW,406/refH],[548/refW,394/refH]];
     const points=normalized.map(([u,v])=>[ir.left-hr.left+ox+u*nw*scale,ir.top-hr.top+oy+v*nh*scale]);
     const cx=points.reduce((s,p)=>s+p[0],0)/4,cy=points.reduce((s,p)=>s+p[1],0)/4;
     const factor=(Number(size.value)||100)/100,rad=(Number(angle.value)||0)*Math.PI/180,dx=(Number(x.value)||0)*hr.width/100,dy=(Number(y.value)||0)*hr.height/100;

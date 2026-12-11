@@ -1,11 +1,12 @@
-Mise à jour de la régie de forçage ASDRICK
+Mise a jour de la regie de forcage ASDRICK
 
-Remplace dans ton site les fichiers index.html, app.js et style.css par ceux de cette archive. Les 52 faces sont intégrées directement dans app.js : aucun quatrième fichier n’est nécessaire.
+Remplace index.html, app.js et style.css par les fichiers de cette archive. Les 52 faces sont integrees directement dans app.js : aucun fichier supplementaire n'est necessaire.
 
-Le pique ♠ reste à sa place avant ASDRICK et ouvre la régie. Le carreau ♦ après ASDRICK n’a pas été modifié. Code d’accès : 1006.
+Le pique reste a sa place avant ASDRICK et ouvre la regie avec un vrai bouton tactile. Le carreau apres ASDRICK n'a pas ete modifie. Code d'acces : 1006.
 
-Après le code, choisis une face parmi les 52 cartes. « Afficher cette carte » la place sur la photo principale. Dans « Régler la position sur la photo », ajuste son emplacement, sa taille et son inclinaison si nécessaire. Les réglages de position sont mémorisés sur ce téléphone.
+Apres le code, choisis une face parmi les 52 cartes. Elle est projetee en perspective sur la carte la plus visible dans ta main, dans la zone entouree en jaune. Les reglages permettent d'ajuster sa position, sa taille et son inclinaison; ils sont memorises sur ce telephone.
 
-Conserve le dossier images de ton site et les autres pages HTML. Cette archive ne contient que les fichiers à remplacer ou ajouter.
+Conserve le dossier images de ton site et les autres pages HTML. Cette archive contient seulement les fichiers a remplacer ou ajouter.
 
-Crédit des faces : JeuxCartes, série Poker bi (CaJ-PokeRbic), d’après tfbkny/blackjack. Licence LGPL-3.0. Source : https://ctan.org/tex-archive/macros/latex/contrib/jeuxcartes et https://github.com/tfbkny/blackjack. Les faces ne sont pas des scans officiels certifiés de Bicycle.
+Credit des faces : JeuxCartes, serie Poker bi (CaJ-PokeRbic), d'apres tfbkny/blackjack. Licence LGPL-3.0. Sources : https://ctan.org/tex-archive/macros/latex/contrib/jeuxcartes et https://github.com/tfbkny/blackjack. Les faces ne sont pas des scans officiels certifies de Bicycle.
+
