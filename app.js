@@ -105,29 +105,35 @@ const toast=document.querySelector('.toast');let toastTimer;function showToast(t
     const scale=Math.max(ir.width/nw,ir.height/nh),dw=nw*scale,dh=nh*scale;
     const pos=getComputedStyle(photo).objectPosition.trim().split(/\s+/),px=percent(pos[0],.5),py=percent(pos[1]||pos[0],.5);
     const ox=(ir.width-dw)*px,oy=(ir.height-dh)*py;
-    // Front-card corners measured from the supplied full portrait reference.
-    const refW=1517,refH=956;
-    const normalized=[[1274/refW,642/refH],[1464/refW,696/refH],[1390/refW,852/refH],[1210/refW,809/refH]];
-    const points=normalized.map(([u,v])=>[ir.left-hr.left+ox+u*nw*scale,ir.top-hr.top+oy+v*nh*scale]);
-    const cx=points.reduce((s,p)=>s+p[0],0)/4,cy=points.reduce((s,p)=>s+p[1],0)/4;
-    const factor=(Number(size.value)||100)/100,rad=(Number(angle.value)||0)*Math.PI/180,dx=(Number(x.value)||0)*hr.width/100,dy=(Number(y.value)||0)*hr.height/100;
-    const c=Math.cos(rad),s=Math.sin(rad),adjusted=points.map(([px0,py0])=>{const ax=(px0-cx)*factor,ay=(py0-cy)*factor;return[cx+ax*c-ay*s+dx,cy+ax*s+ay*c+dy]});
+    // Gabarit de la dame de coeur fourni par Asdrick : position en pourcentage,
+    // carte 5:7 et rotation autour du coin superieur gauche.
+    const leftPct=.8428,topPct=.6196,widthPct=.1488,cardRatio=5/7,baseAngle=26;
+    const anchorX=ir.left-hr.left+ox+leftPct*nw*scale;
+    const anchorY=ir.top-hr.top+oy+topPct*nh*scale;
+    const cardW=widthPct*nw*scale*(Number(size.value)||100)/100;
+    const cardH=cardW/cardRatio;
+    const rad=(baseAngle+(Number(angle.value)||0))*Math.PI/180,c=Math.cos(rad),sn=Math.sin(rad);
+    const dx=(Number(x.value)||0)*hr.width/100,dy=(Number(y.value)||0)*hr.height/100;
+    const local=[[0,0],[100,0],[100,140],[0,140]];
+    const adjusted=local.map(([u,v])=>{
+      const lx=u*cardW/100,ly=v*cardH/140;
+      return[anchorX+dx+lx*c-ly*sn,anchorY+dy+lx*sn+ly*c];
+    });
     const minX=Math.min(...adjusted.map(p=>p[0])),minY=Math.min(...adjusted.map(p=>p[1]));
     const matrix=solve(adjusted.map(([px0,py0])=>[px0-minX,py0-minY]));if(!matrix)return;
     overlay.style.left=minX+'px';overlay.style.top=minY+'px';overlay.style.width='100px';overlay.style.height='140px';
     overlay.style.transform='matrix3d('+[matrix[0],matrix[3],0,matrix[6],matrix[1],matrix[4],0,matrix[7],0,0,1,0,matrix[2],matrix[5],0,1].join(',')+')';
-  }
-  try{const p=JSON.parse(localStorage.getItem(key)||'null')||{x:0,y:0,size:100,angle:0};x.value=p.x;y.value=p.y;size.value=p.size;angle.value=p.angle}catch{}
+  }  try{const p=JSON.parse(localStorage.getItem(key)||'null')||{x:0,y:0,size:100,angle:0};x.value=p.x;y.value=p.y;size.value=p.size;angle.value=p.angle}catch{}
   function savePosition(){project();try{localStorage.setItem(key,JSON.stringify({x:+x.value,y:+y.value,size:+size.value,angle:+angle.value}))}catch{}}
   [x,y,size,angle].forEach(input=>input.addEventListener('input',savePosition));
   function openRegie(){if(dialog.open)return;pin.value='';pinMessage.textContent='';lock.hidden=false;controls.hidden=true;dialog.showModal();setTimeout(()=>pin.focus(),80)}
   document.querySelectorAll('[data-magic-trigger]').forEach(trigger=>trigger.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openRegie()}));
   form.addEventListener('submit',e=>{e.preventDefault();if(pin.value==='1006'){lock.hidden=true;controls.hidden=false;pinMessage.textContent='';status.textContent=Object.keys(faces).length===52?'':'Faces de cartes indisponibles.';if(!choice.value)choice.selectedIndex=0;project()}else{pinMessage.textContent='Code incorrect.';pin.select()}});
-  document.getElementById('armForcedCard').addEventListener('click',()=>{const face=faces[choice.value];if(!face){status.textContent='Faces de cartes indisponibles.';return}overlay.src=face;overlay.classList.remove('is-visible');overlay.classList.add('armed');status.textContent='Carte armee. Glisse ton doigt dessus dans la photo pour la reveler.';project();dialog.close()});
-  document.getElementById('hideForcedCard').addEventListener('click',()=>{overlay.removeAttribute('src');overlay.classList.remove('armed','is-visible');status.textContent='The card stays face down.';dialog.close()});
+  document.getElementById('armForcedCard').addEventListener('click',()=>{const face=faces[choice.value];if(!face){status.textContent='Faces de cartes indisponibles.';return}overlay.src=face;overlay.classList.remove('is-visible');overlay.classList.add('armed');status.textContent='Carte armée et cachée. Glisse une fois pour la révéler, puis une seconde fois pour la cacher et la désarmer.';project();dialog.close()});
+  document.getElementById('hideForcedCard').addEventListener('click',()=>{overlay.removeAttribute('src');overlay.classList.remove('armed','is-visible');status.textContent='Carte cachée et désarmée. Rouvre la régie pour recommencer.';dialog.close()});
   let swipeStart=null;
-  overlay.addEventListener('pointerdown',e=>{if(!overlay.classList.contains('armed'))return;e.preventDefault();e.stopPropagation();swipeStart={x:e.clientX,y:e.clientY,id:e.pointerId};try{overlay.setPointerCapture(e.pointerId)}catch{}});
-  overlay.addEventListener('pointerup',e=>{if(!swipeStart)return;const start=swipeStart;swipeStart=null;if(Math.hypot(e.clientX-start.x,e.clientY-start.y)<28)return;overlay.classList.remove('armed');overlay.classList.add('is-visible');if(navigator.vibrate)navigator.vibrate(25)});
+  overlay.addEventListener('pointerdown',e=>{if(!overlay.classList.contains('armed')&&!overlay.classList.contains('is-visible'))return;e.preventDefault();e.stopPropagation();swipeStart={x:e.clientX,y:e.clientY,id:e.pointerId};try{overlay.setPointerCapture(e.pointerId)}catch{}});
+  overlay.addEventListener('pointerup',e=>{if(!swipeStart)return;const start=swipeStart;swipeStart=null;if(Math.hypot(e.clientX-start.x,e.clientY-start.y)<28)return;if(overlay.classList.contains('is-visible')){overlay.classList.remove('is-visible','armed');status.textContent='Carte cachée et désarmée. Pour recommencer, retourne dans la régie magicien.'}else{overlay.classList.remove('armed');overlay.classList.add('is-visible');status.textContent='Carte révélée. Glisse encore une fois pour la cacher et la désarmer.'}if(navigator.vibrate)navigator.vibrate(25)});
   overlay.addEventListener('pointercancel',()=>{swipeStart=null});
   if(photo){photo.addEventListener('load',project);window.addEventListener('resize',project);window.addEventListener('orientationchange',project);if(photo.complete)project()}
 })();
