@@ -1,5 +1,5 @@
 /* Variantes photo de revelation fournies par Asdrick, dans images/cartes/. */
-window.ASDRICK_CARD_FACES=(()=>{const m={},r={A:'as',J:'valet',Q:'dame',K:'roi'},s={'\u0006':'pique','\u0003':'coeur','\u0004':'carreau','\u0005':'trefle'};for(const rank of ['A','2','3','4','5','6','7','8','9','10','J','Q','K'])for(const suit of Object.keys(s))m[rank+suit]='images/cartes/'+(r[rank]||rank)+'_de_'+s[suit]+'.webp';return m})();
+window.ASDRICK_CARD_FACES=(()=>{const m={},r=['as','2','3','4','5','6','7','8','9','10','valet','dame','roi'],s=['pique','coeur','carreau','trefle'];for(const rank of r)for(const suit of s)m[rank+'_de_'+suit]='images/cartes/'+rank+'_de_'+suit+'.webp';return m})();
 
 
 // MODIFIER CETTE ADRESSE si elle change :
@@ -91,10 +91,10 @@ const toast=document.querySelector('.toast');let toastTimer;function showToast(t
   const status=document.getElementById('regieStatus');
   const x=document.getElementById('forceX'),y=document.getElementById('forceY'),size=document.getElementById('forceSize'),angle=document.getElementById('forceAngle');
   const key='asdrick-force-position-v2';
-  const ranks={A:'As',J:'Valet',Q:'Dame',K:'Roi'};
-  const suits={'♠':'pique','♥':'cœur','♦':'carreau','♣':'trèfle'};
-  function parseCard(v){const suit=v.slice(-1),rank=v.slice(0,-1);return{rank,suit}}
-  function order(v){const{rank,suit}=parseCard(v);return ['♠','♥','♦','♣'].indexOf(suit)*13+['A','2','3','4','5','6','7','8','9','10','J','Q','K'].indexOf(rank)}
+  const ranks={as:'As',valet:'Valet',dame:'Dame',roi:'Roi'};
+  const suits={pique:'pique',coeur:'c\u0153ur',carreau:'carreau',trefle:'tr\u00e8fle'};
+  function parseCard(v){const [rank,suit]=v.split('_de_');return{rank,suit}}
+  function order(v){const{rank,suit}=parseCard(v);return ['pique','coeur','carreau','trefle'].indexOf(suit)*13+['as','2','3','4','5','6','7','8','9','10','valet','dame','roi'].indexOf(rank)}
   Object.keys(faces).sort((a,b)=>order(a)-order(b)).forEach(v=>{const{rank,suit}=parseCard(v),o=document.createElement('option');o.value=v;o.textContent=(ranks[rank]||rank)+' de '+suits[suit];choice.append(o)});
   function percent(v,fallback){if(!v)return fallback;if(v==='left'||v==='top')return 0;if(v==='center')return .5;if(v==='right'||v==='bottom')return 1;if(v.endsWith('%'))return parseFloat(v)/100;return fallback}
   function solve(points){
