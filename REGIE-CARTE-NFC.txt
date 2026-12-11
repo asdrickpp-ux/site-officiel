@@ -4,7 +4,7 @@ Remplace index.html, app.js et style.css par les fichiers de cette archive. Les 
 
 Le pique reste a sa place avant ASDRICK et ouvre la regie avec un vrai bouton tactile. Le carreau apres ASDRICK n'a pas ete modifie. Code d'acces : 1006.
 
-Apres le code, choisis une face parmi les 52 cartes. Elle est projetee en perspective sur la carte la plus visible dans ta main, dans la zone entouree en jaune. Les reglages permettent d'ajuster sa position, sa taille et son inclinaison; ils sont memorises sur ce telephone.
+Apres le code, choisis une face parmi les 52 cartes. Elle reste cachee apres le choix. Fais glisser ton doigt sur la carte de devant dans la photo pour la reveler; la face est projetee en perspective sur cette carte. Les reglages permettent d'ajuster sa position, sa taille et son inclinaison; ils sont memorises sur ce telephone.
 
 Conserve le dossier images de ton site et les autres pages HTML. Cette archive contient seulement les fichiers a remplacer ou ajouter.
 

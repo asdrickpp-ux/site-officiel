@@ -105,9 +105,9 @@ const toast=document.querySelector('.toast');let toastTimer;function showToast(t
     const scale=Math.max(ir.width/nw,ir.height/nh),dw=nw*scale,dh=nh*scale;
     const pos=getComputedStyle(photo).objectPosition.trim().split(/\s+/),px=percent(pos[0],.5),py=percent(pos[1]||pos[0],.5);
     const ox=(ir.width-dw)*px,oy=(ir.height-dh)*py;
-    // Points measured from the yellow-outlined card in the supplied hero screenshot.
-    const refW=720,refH=476;
-    const normalized=[[614/refW,280/refH],[702/refW,300/refH],[680/refW,406/refH],[548/refW,394/refH]];
+    // Front-card corners measured from the supplied full portrait reference.
+    const refW=1517,refH=956;
+    const normalized=[[1274/refW,642/refH],[1464/refW,696/refH],[1390/refW,852/refH],[1210/refW,809/refH]];
     const points=normalized.map(([u,v])=>[ir.left-hr.left+ox+u*nw*scale,ir.top-hr.top+oy+v*nh*scale]);
     const cx=points.reduce((s,p)=>s+p[0],0)/4,cy=points.reduce((s,p)=>s+p[1],0)/4;
     const factor=(Number(size.value)||100)/100,rad=(Number(angle.value)||0)*Math.PI/180,dx=(Number(x.value)||0)*hr.width/100,dy=(Number(y.value)||0)*hr.height/100;
@@ -123,7 +123,11 @@ const toast=document.querySelector('.toast');let toastTimer;function showToast(t
   function openRegie(){if(dialog.open)return;pin.value='';pinMessage.textContent='';lock.hidden=false;controls.hidden=true;dialog.showModal();setTimeout(()=>pin.focus(),80)}
   document.querySelectorAll('[data-magic-trigger]').forEach(trigger=>trigger.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openRegie()}));
   form.addEventListener('submit',e=>{e.preventDefault();if(pin.value==='1006'){lock.hidden=true;controls.hidden=false;pinMessage.textContent='';status.textContent=Object.keys(faces).length===52?'':'Faces de cartes indisponibles.';if(!choice.value)choice.selectedIndex=0;project()}else{pinMessage.textContent='Code incorrect.';pin.select()}});
-  document.getElementById('armForcedCard').addEventListener('click',()=>{const face=faces[choice.value];if(!face){status.textContent='Les faces de cartes ne sont pas chargées.';return}overlay.src=face;overlay.classList.add('is-visible');status.textContent='Carte prête.';project();dialog.close()});
-  document.getElementById('hideForcedCard').addEventListener('click',()=>{overlay.removeAttribute('src');overlay.classList.remove('is-visible');status.textContent='La carte reste au dos.';dialog.close()});
+  document.getElementById('armForcedCard').addEventListener('click',()=>{const face=faces[choice.value];if(!face){status.textContent='Faces de cartes indisponibles.';return}overlay.src=face;overlay.classList.remove('is-visible');overlay.classList.add('armed');status.textContent='Carte armee. Glisse ton doigt dessus dans la photo pour la reveler.';project();dialog.close()});
+  document.getElementById('hideForcedCard').addEventListener('click',()=>{overlay.removeAttribute('src');overlay.classList.remove('armed','is-visible');status.textContent='The card stays face down.';dialog.close()});
+  let swipeStart=null;
+  overlay.addEventListener('pointerdown',e=>{if(!overlay.classList.contains('armed'))return;e.preventDefault();e.stopPropagation();swipeStart={x:e.clientX,y:e.clientY,id:e.pointerId};try{overlay.setPointerCapture(e.pointerId)}catch{}});
+  overlay.addEventListener('pointerup',e=>{if(!swipeStart)return;const start=swipeStart;swipeStart=null;if(Math.hypot(e.clientX-start.x,e.clientY-start.y)<28)return;overlay.classList.remove('armed');overlay.classList.add('is-visible');if(navigator.vibrate)navigator.vibrate(25)});
+  overlay.addEventListener('pointercancel',()=>{swipeStart=null});
   if(photo){photo.addEventListener('load',project);window.addEventListener('resize',project);window.addEventListener('orientationchange',project);if(photo.complete)project()}
 })();

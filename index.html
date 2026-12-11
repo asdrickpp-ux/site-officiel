@@ -28,12 +28,12 @@
 <section id="regieLock"><h2 id="regieTitle">♠ Régie magicien</h2><p>Accès réservé à Asdrick.</p>
 <form id="regiePinForm"><label class="field">Code d’accès<input id="regiePin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" required placeholder="••••"/></label>
 <p id="regiePinMessage" class="regie-message" role="status" aria-live="polite"></p><button class="bevel" type="submit">Entrer dans la régie</button></form></section>
-<section id="regieControls" hidden><h2>Choisir la carte</h2><p>La carte sélectionnée apparaîtra sur la première carte dans ta main.</p>
+<section id="regieControls" hidden><h2>Choisir la carte</h2><p>La carte reste cachée. Une fois la régie fermée, glisse ton doigt sur la carte de devant dans la photo pour la révéler.</p>
 <label class="field">Carte à forcer<select id="forcedCardChoice"></select></label>
 <details class="regie-calibration"><summary>Régler la position sur la photo</summary><p>Déplace la carte avec ces réglages pour l’aligner sur celle que tu tiens.</p>
 <label class="field">Gauche / droite <input id="forceX" type="range" min="-20" max="20" value="0"/></label>
 <label class="field">Haut / bas <input id="forceY" type="range" min="-20" max="20" value="0"/></label>
 <label class="field">Taille <input id="forceSize" type="range" min="75" max="125" value="100"/></label>
 <label class="field">Inclinaison <input id="forceAngle" type="range" min="-12" max="12" value="0"/></label>
-</details><div class="actions regie-actions"><button class="bevel" id="armForcedCard" type="button">Afficher cette carte</button><button class="bevel dark" id="hideForcedCard" type="button">Remettre le dos</button></div>
+</details><div class="actions regie-actions"><button class="bevel" id="armForcedCard" type="button">Armer la carte</button><button class="bevel dark" id="hideForcedCard" type="button">Remettre le dos</button></div>
 <p id="regieStatus" class="regie-message" role="status" aria-live="polite"></p></section></dialog><div class="toast" hidden="" role="status"></div><script src="app.js" defer></script></body></html>
