@@ -66,3 +66,38 @@ form.addEventListener('submit', async e => {
   }
 });
 const toast=document.querySelector('.toast');let toastTimer;function showToast(t){toast.textContent=t;toast.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.hidden=true,3500)}document.getElementById('copyQuote').addEventListener('click',async()=>{if(!form.reportValidity())return;try{await navigator.clipboard.writeText(bodyText());showToast('Demande copiée.')}catch{let t=document.createElement('textarea');t.value=bodyText();booking.append(t);t.select();try{if(document.execCommand('copy'))showToast('Demande copiée.');else showToast('Copiez le texte sélectionné.')}catch{showToast('Copiez le texte sélectionné.')}if(toast.textContent==='Demande copiée.')t.remove()}});
+
+/* Régie de forçage, ouverte par le pique du logo. */
+(function(){
+  const faces=window.ASDRICK_CARD_FACES||{};
+  const dialog=document.getElementById('magicianRegie');
+  const overlay=document.getElementById('forcedCardOverlay');
+  if(!dialog||!overlay||!Object.keys(faces).length)return;
+  const lock=document.getElementById('regieLock');
+  const controls=document.getElementById('regieControls');
+  const form=document.getElementById('regiePinForm');
+  const pin=document.getElementById('regiePin');
+  const pinMessage=document.getElementById('regiePinMessage');
+  const choice=document.getElementById('forcedCardChoice');
+  const status=document.getElementById('regieStatus');
+  const x=document.getElementById('forceX'),y=document.getElementById('forceY'),size=document.getElementById('forceSize'),angle=document.getElementById('forceAngle');
+  const key='asdrick-force-position-v1';
+  const ranks={A:'As',J:'Valet',Q:'Dame',K:'Roi'};
+  const suits={'♠':'pique','♥':'cœur','♦':'carreau','♣':'trèfle'};
+  function parseCard(v){const suit=v.slice(-1),rank=v.slice(0,-1);return{rank,suit}}
+  function order(v){const {rank,suit}=parseCard(v);const r=['A','2','3','4','5','6','7','8','9','10','J','Q','K'].indexOf(rank);const s=['♠','♥','♦','♣'].indexOf(suit);return s*13+r}
+  Object.keys(faces).sort((a,b)=>order(a)-order(b)).forEach(v=>{const{rank,suit}=parseCard(v),o=document.createElement('option');o.value=v;o.textContent=(ranks[rank]||rank)+' de '+suits[suit];choice.append(o)});
+  function positionDefaults(){return matchMedia('(max-width:720px)').matches?{x:42,y:50,size:68,angle:-8}:{x:16,y:50,size:86,angle:-8}}
+  function applyPosition(){overlay.style.left=x.value+'%';overlay.style.top=y.value+'%';overlay.style.width=size.value+'px';overlay.style.transform='translate(-50%,-50%) rotate('+angle.value+'deg)'}
+  try{const saved=JSON.parse(localStorage.getItem(key)||'null'),p=saved||positionDefaults();x.value=p.x;y.value=p.y;size.value=p.size;angle.value=p.angle}catch{const p=positionDefaults();x.value=p.x;y.value=p.y;size.value=p.size;angle.value=p.angle}
+  [x,y,size,angle].forEach(input=>input.addEventListener('input',()=>{applyPosition();try{localStorage.setItem(key,JSON.stringify({x:+x.value,y:+y.value,size:+size.value,angle:+angle.value}))}catch{}}));
+  applyPosition();
+  function showRegie(){pin.value='';pinMessage.textContent='';lock.hidden=false;controls.hidden=true;dialog.showModal();setTimeout(()=>pin.focus(),80)}
+  document.querySelectorAll('[data-magic-trigger]').forEach(trigger=>{
+    trigger.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();showRegie()});
+    trigger.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();showRegie()}});
+  });
+  form.addEventListener('submit',e=>{e.preventDefault();if(pin.value==='1006'){lock.hidden=true;controls.hidden=false;pinMessage.textContent='';status.textContent='';if(!choice.value)choice.selectedIndex=0}else{pinMessage.textContent='Code incorrect.';pin.select()}});
+  document.getElementById('armForcedCard').addEventListener('click',()=>{const face=faces[choice.value];if(!face){status.textContent='Choisis une carte.';return}overlay.src=face;overlay.classList.add('is-visible');status.textContent='Carte prête.';dialog.close()});
+  document.getElementById('hideForcedCard').addEventListener('click',()=>{overlay.removeAttribute('src');overlay.classList.remove('is-visible');status.textContent='La carte reste au dos.';dialog.close()});
+})();

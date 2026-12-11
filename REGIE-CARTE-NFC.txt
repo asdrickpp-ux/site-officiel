@@ -1,0 +1,11 @@
+Mise à jour de la régie de forçage ASDRICK
+
+Remplace dans ton site les fichiers index.html, app.js et style.css par ceux de cette archive. Ajoute card-faces.js à la racine du site.
+
+Le pique ♠ reste à sa place avant ASDRICK et ouvre la régie. Le carreau ♦ après ASDRICK n’a pas été modifié. Code d’accès : 1006.
+
+Après le code, choisis une face parmi les 52 cartes. « Afficher cette carte » la place sur la photo principale. Dans « Régler la position sur la photo », ajuste son emplacement, sa taille et son inclinaison si nécessaire. Les réglages de position sont mémorisés sur ce téléphone.
+
+Conserve le dossier images de ton site et les autres pages HTML. Cette archive ne contient que les fichiers à remplacer ou ajouter.
+
+Crédit des faces : JeuxCartes, série Poker bi (CaJ-PokeRbic), d’après tfbkny/blackjack. Licence LGPL-3.0. Source : https://ctan.org/tex-archive/macros/latex/contrib/jeuxcartes et https://github.com/tfbkny/blackjack. Les faces ne sont pas des scans officiels certifiés de Bicycle.
