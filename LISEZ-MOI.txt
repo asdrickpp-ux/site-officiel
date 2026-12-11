@@ -1,15 +1,20 @@
 MISE À JOUR NFC DISCRÈTE — SITE OFFICIEL ASDRICK
 
+Ces fichiers concernent ton site officiel avec ta photo et les cartes dans ta main :
+https://asdrickpp-ux.github.io/site-officiel/
+
 Dans le dépôt GitHub « site-officiel », remplace à la racine les trois fichiers :
 - index.html
 - app.js
 - sw.js
 Puis valide avec « Commit changes » et attends la publication GitHub Pages.
 
-Lien à écrire sur la bague :
-https://asdrickpp-ux.github.io/site-officiel/?key=TA_CLE#nfc-next
-Remplace TA_CLE par la clé secrète de ton ancien lien NFC.
+Lien à programmer dans la bague :
+https://asdrickpp-ux.github.io/site-officiel/#nfc-next
+Aucune clé à ajouter pour déclencher la carte suivante sur ton téléphone.
 
-Garde la page de l’application ouverte sur ton téléphone. Le fragment #nfc-next fait avancer et arme la carte suivante, sans l’afficher sur ton écran et sans animation de révélation. La synchronisation spectateur continue avec la clé passée dans l’adresse.
+Laisse la page du site officiel ouverte sur ton téléphone. Le scan arme la carte suivante sans l’afficher sur ton écran et sans animation de révélation.
 
 Si l’application est fermée, iOS peut quand même montrer son écran de démarrage ou ouvrir Safari. Une page web ne peut pas cacher cet écran système.
+
+Note : la synchronisation de la carte vers les autres téléphones est une fonction distincte. Elle nécessite que l’API du projet soit configurée dans app.js. Ce n’est pas nécessaire pour déclencher discrètement la carte sur ton téléphone.
