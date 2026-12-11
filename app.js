@@ -85,7 +85,7 @@ const toast=document.querySelector('.toast');let toastTimer;function showToast(t
   const faceLoads=new Map();  const syncApiBase=(window.ASDRICK_SYNC_API||'').replace(/\/$/,'');
   let syncToken='',isMagicianDevice=false,remoteEventId=null,arrivalTimer=null;
   try{syncToken=sessionStorage.getItem('asdrick-sync-token')||'';isMagicianDevice=localStorage.getItem('asdrick-magician-device')==='1'}catch{}
-  async function publishSharedCard(cardId){if(!syncApiBase||!syncToken)return false;try{const r=await fetch(syncApiBase+'/current',{method:'POST',headers:{'Content-Type':'application/json','X-Asdrick-Token':syncToken},body:JSON.stringify({cardId}),cache:'no-store'});if(!r.ok)throw new Error('sync');return true}catch{status.textContent='Carte armée localement ; synchronisation spectateur indisponible.';return false}}
+  async function publishSharedCard(cardId,silent=false){if(!syncApiBase||!syncToken)return false;try{const r=await fetch(syncApiBase+'/current',{method:'POST',headers:{'Content-Type':'application/json','X-Asdrick-Token':syncToken},body:JSON.stringify({cardId}),cache:'no-store'});if(!r.ok)throw new Error('sync');return true}catch{if(!silent)status.textContent='Carte armée localement ; synchronisation spectateur indisponible.';return false}}
   async function clearSharedCard(){if(!syncApiBase||!syncToken)return;try{await fetch(syncApiBase+'/current',{method:'DELETE',headers:{'X-Asdrick-Token':syncToken},cache:'no-store'})}catch{}}
   function startTravelOut(){if(!travelCard)return;travelCard.classList.remove('flight-out');void travelCard.offsetWidth;travelCard.classList.add('flight-out')}
   function startArrival(){if(!spectatorArrival)return;spectatorArrival.classList.remove('arriving');void spectatorArrival.offsetWidth;spectatorArrival.classList.add('arriving');clearTimeout(arrivalTimer);arrivalTimer=setTimeout(()=>spectatorArrival.classList.remove('arriving'),1250)}
@@ -112,7 +112,7 @@ const toast=document.querySelector('.toast');let toastTimer;function showToast(t
   let sequenceIndex=readSequenceIndex();
   function cardLabel(id){const{rank,suit}=parseCard(id);return(ranks[rank]||rank)+' de '+suits[suit]}
   function updateSequenceStatus(){if(sequenceStatus)sequenceStatus.textContent='Prochaine carte NFC : '+String(sequenceIndex+1).padStart(2,'0')+' — '+cardLabel(nfcSequence[sequenceIndex])}
-  function takeNextSequenceCard(){const n=sequenceIndex,id=nfcSequence[n];sequenceIndex=(n+1)%nfcSequence.length;try{localStorage.setItem(sequenceKey,String(sequenceIndex))}catch{}updateSequenceStatus();return{id,index:n}}
+  function takeNextSequenceCard(silent=false){const n=sequenceIndex,id=nfcSequence[n];sequenceIndex=(n+1)%nfcSequence.length;try{localStorage.setItem(sequenceKey,String(sequenceIndex))}catch{}if(!silent)updateSequenceStatus();return{id,index:n}}
   function percent(v,fallback){if(!v)return fallback;if(v==='left'||v==='top')return 0;if(v==='center')return .5;if(v==='right'||v==='bottom')return 1;if(v.endsWith('%'))return parseFloat(v)/100;return fallback}
   function solve(points){
     const src=[[0,0],[100,0],[100,140],[0,140]],a=[],b=[];
@@ -150,19 +150,32 @@ const toast=document.querySelector('.toast');let toastTimer;function showToast(t
   function openRegie(){if(dialog.open)return;pin.value='';pinMessage.textContent='';lock.hidden=false;controls.hidden=true;dialog.showModal();setTimeout(()=>pin.focus(),80)}
   document.querySelectorAll('[data-magic-trigger]').forEach(trigger=>trigger.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openRegie()}));
   form.addEventListener('submit',e=>{e.preventDefault();if(pin.value==='1006'){lock.hidden=true;controls.hidden=false;pinMessage.textContent='';status.textContent=Object.keys(faces).length===52?'':'Faces de cartes indisponibles.';if(!choice.value)choice.selectedIndex=0;project()}else{pinMessage.textContent='Code incorrect.';pin.select()}});
-  function armCard(cardId,closeAfter){const face=faces[cardId];if(!face){status.textContent='Image manquante pour '+cardLabel(cardId)+'.';return false}activeFace=face;photo.src=backSrc;overlay.classList.remove('is-visible');overlay.classList.add('armed');preloadFace(face).catch(()=>{});publishSharedCard(cardId);status.textContent='Carte cachée et armée : '+cardLabel(cardId)+'. Glisse pour la révéler.';project();if(closeAfter)dialog.close();return true}
+  function armCard(cardId,closeAfter,silent=false){const face=faces[cardId];if(!face){status.textContent='Image manquante pour '+cardLabel(cardId)+'.';return false}activeFace=face;photo.src=backSrc;overlay.classList.remove('is-visible');overlay.classList.add('armed');preloadFace(face).catch(()=>{});publishSharedCard(cardId,silent);if(!silent)status.textContent='Carte cachée et armée : '+cardLabel(cardId)+'. Glisse pour la révéler.';project();if(closeAfter)dialog.close();return true}
   updateSequenceStatus();
   document.getElementById('armForcedCard').addEventListener('click',()=>armCard(choice.value,true));
   document.getElementById('hideForcedCard').addEventListener('click',()=>{photo.src=backSrc;activeFace=null;clearSharedCard();overlay.classList.remove('armed','is-visible');status.textContent='Carte cachée et désarmée. Rouvre la régie pour recommencer.';dialog.close()});  document.getElementById('resetNfcOrder').addEventListener('click',()=>{sequenceIndex=0;try{localStorage.setItem(sequenceKey,'0')}catch{}updateSequenceStatus();status.textContent='Ordre NFC remis à la carte 01.'});
-  const nfcUrl=new URL(window.location.href);
-  if(nfcUrl.searchParams.get('nfc')==='next'){
-    syncToken=nfcUrl.searchParams.get('key')||syncToken;
-    try{if(syncToken)sessionStorage.setItem('asdrick-sync-token',syncToken);localStorage.setItem('asdrick-magician-device','1')}catch{}
+  function handleNfcScan(){
+    const nfcUrl=new URL(window.location.href);
+    const queryTrigger=nfcUrl.searchParams.get('nfc')==='next';
+    const hashTrigger=nfcUrl.hash==='#nfc-next';
+    if(!queryTrigger&&!hashTrigger)return;
+    if(queryTrigger){
+      syncToken=nfcUrl.searchParams.get('key')||syncToken;
+      try{if(syncToken)sessionStorage.setItem('asdrick-sync-token',syncToken);localStorage.setItem('asdrick-magician-device','1')}catch{}
+      nfcUrl.searchParams.delete('nfc');nfcUrl.searchParams.delete('key');
+      history.replaceState(null,'',nfcUrl.pathname+nfcUrl.search+nfcUrl.hash);
+    }else{
+      syncToken=nfcUrl.searchParams.get('key')||syncToken;
+      try{if(syncToken)sessionStorage.setItem('asdrick-sync-token',syncToken);localStorage.setItem('asdrick-magician-device','1')}catch{}
+      nfcUrl.searchParams.delete('key');
+      history.replaceState(null,'',nfcUrl.pathname+nfcUrl.search);
+    }
     isMagicianDevice=true;
-    nfcUrl.searchParams.delete('nfc');nfcUrl.searchParams.delete('key');history.replaceState(null,'',nfcUrl.pathname+nfcUrl.search+nfcUrl.hash);
-    const next=takeNextSequenceCard();choice.value=next.id;
-    if(armCard(next.id,false)){status.textContent='Scan NFC : carte '+String(next.index+1).padStart(2,'0')+' armée — '+cardLabel(next.id)+'.';startTravelOut()}
-  }  let swipeStart=null;
+    const next=takeNextSequenceCard(true);choice.value=next.id;
+    armCard(next.id,false,true);
+  }
+  handleNfcScan();
+  window.addEventListener('hashchange',handleNfcScan,{passive:true});  let swipeStart=null;
   overlay.addEventListener('pointerdown',e=>{if(busy||(!overlay.classList.contains('armed')&&!overlay.classList.contains('is-visible')))return;e.preventDefault();e.stopPropagation();swipeStart={x:e.clientX,y:e.clientY,id:e.pointerId};try{overlay.setPointerCapture(e.pointerId)}catch{}});
   overlay.addEventListener('pointerup',async e=>{if(!swipeStart)return;const start=swipeStart;swipeStart=null;if(Math.hypot(e.clientX-start.x,e.clientY-start.y)<28||busy)return;if(overlay.classList.contains('is-visible')){photo.src=backSrc;activeFace=null;clearSharedCard();overlay.classList.remove('is-visible','armed');status.textContent='Carte cachée et désarmée. Pour recommencer, retourne dans la régie magicien.'}else{busy=true;try{await preloadFace(activeFace);if(!overlay.classList.contains('armed'))return;photo.src=activeFace;overlay.classList.remove('armed');overlay.classList.add('is-visible');status.textContent='Carte révélée. Glisse encore une fois pour la cacher et la désarmer.'}catch{status.textContent='Impossible de charger cette image. Vérifie le dossier images/cartes.'}finally{busy=false}}if(navigator.vibrate)navigator.vibrate(25)});
   overlay.addEventListener('pointercancel',()=>{swipeStart=null});

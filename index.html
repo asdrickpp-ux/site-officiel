@@ -4,6 +4,8 @@
 <script>
 (function(){
   const key='asdrick-opening-v4';
+  const nfcLaunchUrl=new URL(location.href);
+  if(nfcLaunchUrl.searchParams.get('nfc')==='next'||nfcLaunchUrl.hash==='#nfc-next'){try{sessionStorage.setItem(key,'1')}catch(e){}return;}
   try{if(sessionStorage.getItem(key))return;}catch(e){}
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const overlay=document.getElementById('asdrick-opening'),canvas=document.getElementById('opening-canvas'),video=document.getElementById('opening-video'),skip=document.getElementById('opening-skip'),sound=document.getElementById('opening-sound');

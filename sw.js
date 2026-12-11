@@ -1,4 +1,4 @@
-const CACHE_NAME = 'asdrick-officiel-pwa-v1';
+const CACHE_NAME = 'asdrick-officiel-pwa-v2';
 const APP_SHELL = [
   './',
   './index.html',

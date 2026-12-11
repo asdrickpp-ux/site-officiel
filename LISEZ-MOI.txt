@@ -1,22 +1,15 @@
-ASDRICK — MISE EN MODE APPLICATION
-==================================
+MISE À JOUR NFC DISCRÈTE — SITE OFFICIEL ASDRICK
 
-Ces fichiers rendent le site officiel installable comme une application PWA. L’application installée ouvre la page d’accueil du site avec ta photo et ton éventail, en affichage plein écran.
+Dans le dépôt GitHub « site-officiel », remplace à la racine les trois fichiers :
+- index.html
+- app.js
+- sw.js
+Puis valide avec « Commit changes » et attends la publication GitHub Pages.
 
-À AJOUTER DANS LE DÉPÔT GITHUB « site-officiel »
-1. Décompresse cette archive.
-2. Copie son contenu directement à la racine du dépôt GitHub « site-officiel ».
-3. Remplace index.html et app.js quand GitHub le demande.
-4. Ajoute manifest.webmanifest, sw.js et le dossier icons/ avec ses trois images.
-5. Enregistre avec Commit changes et attends la fin de la publication GitHub Pages.
+Lien à écrire sur la bague :
+https://asdrickpp-ux.github.io/site-officiel/?key=TA_CLE#nfc-next
+Remplace TA_CLE par la clé secrète de ton ancien lien NFC.
 
-INSTALLER SUR IPHONE
-1. Ouvre https://asdrickpp-ux.github.io/site-officiel/ dans Safari.
-2. Touche Partager (le carré avec la flèche vers le haut).
-3. Choisis « Sur l’écran d’accueil », puis « Ajouter ».
-4. Lance ASDRICK depuis la nouvelle icône ASDRICK. Il s’ouvrira alors en plein écran comme une application.
+Garde la page de l’application ouverte sur ton téléphone. Le fragment #nfc-next fait avancer et arme la carte suivante, sans l’afficher sur ton écran et sans animation de révélation. La synchronisation spectateur continue avec la clé passée dans l’adresse.
 
-INSTALLER SUR ANDROID
-Ouvre le site dans Chrome, ouvre le menu ⋮ et choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».
-
-Le NFC peut encore ouvrir Safari selon iOS. Pour ouvrir l’application installée, touche son icône sur l’écran d’accueil.
+Si l’application est fermée, iOS peut quand même montrer son écran de démarrage ou ouvrir Safari. Une page web ne peut pas cacher cet écran système.
