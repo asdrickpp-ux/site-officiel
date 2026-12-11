@@ -1,5 +1,7 @@
 /* Variantes photo de revelation fournies par Asdrick, dans images/cartes/. */
 window.ASDRICK_CARD_FACES=(()=>{const m={},r=['as','2','3','4','5','6','7','8','9','10','valet','dame','roi'],s=['pique','coeur','carreau','trefle'];for(const rank of r)for(const suit of s)m[rank+'_de_'+suit]='images/cartes/'+rank+'_de_'+suit+'.webp';return m})();
+window.ASDRICK_SYNC_API=''; // A renseigner apres le deploiement de sync-api.
+
 
 
 // MODIFIER CETTE ADRESSE si elle change :
@@ -75,10 +77,19 @@ const toast=document.querySelector('.toast');let toastTimer;function showToast(t
   const faces=window.ASDRICK_CARD_FACES||{};
   const dialog=document.getElementById('magicianRegie');
   const overlay=document.getElementById('forcedCardOverlay');
+  const travelCard=document.getElementById('travelCard');
+  const spectatorArrival=document.getElementById('spectatorArrival');
   const photo=document.querySelector('.hero-portrait');
   const backSrc=photo?.getAttribute('src')||'';
   let activeFace=null,busy=false;
-  const faceLoads=new Map();
+  const faceLoads=new Map();  const syncApiBase=(window.ASDRICK_SYNC_API||'').replace(/\/$/,'');
+  let syncToken='',isMagicianDevice=false,remoteEventId=null,arrivalTimer=null;
+  try{syncToken=sessionStorage.getItem('asdrick-sync-token')||'';isMagicianDevice=localStorage.getItem('asdrick-magician-device')==='1'}catch{}
+  async function publishSharedCard(cardId){if(!syncApiBase||!syncToken)return false;try{const r=await fetch(syncApiBase+'/current',{method:'POST',headers:{'Content-Type':'application/json','X-Asdrick-Token':syncToken},body:JSON.stringify({cardId}),cache:'no-store'});if(!r.ok)throw new Error('sync');return true}catch{status.textContent='Carte armée localement ; synchronisation spectateur indisponible.';return false}}
+  async function clearSharedCard(){if(!syncApiBase||!syncToken)return;try{await fetch(syncApiBase+'/current',{method:'DELETE',headers:{'X-Asdrick-Token':syncToken},cache:'no-store'})}catch{}}
+  function startTravelOut(){if(!travelCard)return;travelCard.classList.remove('flight-out');void travelCard.offsetWidth;travelCard.classList.add('flight-out')}
+  function startArrival(){if(!spectatorArrival)return;spectatorArrival.classList.remove('arriving');void spectatorArrival.offsetWidth;spectatorArrival.classList.add('arriving');clearTimeout(arrivalTimer);arrivalTimer=setTimeout(()=>spectatorArrival.classList.remove('arriving'),1250)}
+  async function syncSpectator(){if(!syncApiBase||isMagicianDevice||document.visibilityState==='hidden')return;try{const r=await fetch(syncApiBase+'/current',{cache:'no-store'});if(!r.ok)return;const state=await r.json();if(!state.active||!faces[state.cardId]){if(remoteEventId!==null){remoteEventId=null;photo.src=backSrc}return}if(state.eventId===remoteEventId)return;remoteEventId=state.eventId;const cardId=state.cardId;await preloadFace(faces[cardId]);if(isMagicianDevice||remoteEventId!==state.eventId)return;const age=Date.now()-new Date(state.updatedAt).getTime();if(age<4000){photo.src=backSrc;startArrival();setTimeout(()=>{if(!isMagicianDevice&&remoteEventId===state.eventId)photo.src=faces[cardId]},850)}else photo.src=faces[cardId]}catch{}}
   function preloadFace(url){if(faceLoads.has(url))return faceLoads.get(url);const promise=new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(url);img.onerror=()=>reject(new Error('Carte introuvable'));img.src=url});faceLoads.set(url,promise);return promise}
   const stage=document.querySelector('.hero');
   if(!dialog||!overlay||!stage)return;
@@ -131,27 +142,77 @@ const toast=document.querySelector('.toast');let toastTimer;function showToast(t
     });
     const minX=Math.min(...adjusted.map(p=>p[0])),minY=Math.min(...adjusted.map(p=>p[1]));
     const matrix=solve(adjusted.map(([px0,py0])=>[px0-minX,py0-minY]));if(!matrix)return;
-    overlay.style.left=minX+'px';overlay.style.top=minY+'px';overlay.style.width='100px';overlay.style.height='140px';
-    overlay.style.transform='matrix3d('+[matrix[0],matrix[3],0,matrix[6],matrix[1],matrix[4],0,matrix[7],0,0,1,0,matrix[2],matrix[5],0,1].join(',')+')';
+    const transform='matrix3d('+[matrix[0],matrix[3],0,matrix[6],matrix[1],matrix[4],0,matrix[7],0,0,1,0,matrix[2],matrix[5],0,1].join(',')+')';
+    [overlay,travelCard].filter(Boolean).forEach(el=>{el.style.left=minX+'px';el.style.top=minY+'px';el.style.width='100px';el.style.height='140px';el.style.transform=transform});
   }  try{const p=JSON.parse(localStorage.getItem(key)||'null')||{x:0,y:0,size:100,angle:0};x.value=p.x;y.value=p.y;size.value=p.size;angle.value=p.angle}catch{}
   function savePosition(){project();try{localStorage.setItem(key,JSON.stringify({x:+x.value,y:+y.value,size:+size.value,angle:+angle.value}))}catch{}}
   [x,y,size,angle].forEach(input=>input.addEventListener('input',savePosition));
   function openRegie(){if(dialog.open)return;pin.value='';pinMessage.textContent='';lock.hidden=false;controls.hidden=true;dialog.showModal();setTimeout(()=>pin.focus(),80)}
   document.querySelectorAll('[data-magic-trigger]').forEach(trigger=>trigger.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openRegie()}));
   form.addEventListener('submit',e=>{e.preventDefault();if(pin.value==='1006'){lock.hidden=true;controls.hidden=false;pinMessage.textContent='';status.textContent=Object.keys(faces).length===52?'':'Faces de cartes indisponibles.';if(!choice.value)choice.selectedIndex=0;project()}else{pinMessage.textContent='Code incorrect.';pin.select()}});
-  function armCard(cardId,closeAfter){const face=faces[cardId];if(!face){status.textContent='Image manquante pour '+cardLabel(cardId)+'.';return false}activeFace=face;photo.src=backSrc;overlay.classList.remove('is-visible');overlay.classList.add('armed');preloadFace(face).catch(()=>{});status.textContent='Carte cachée et armée : '+cardLabel(cardId)+'. Glisse pour la révéler.';project();if(closeAfter)dialog.close();return true}
+  function armCard(cardId,closeAfter){const face=faces[cardId];if(!face){status.textContent='Image manquante pour '+cardLabel(cardId)+'.';return false}activeFace=face;photo.src=backSrc;overlay.classList.remove('is-visible');overlay.classList.add('armed');preloadFace(face).catch(()=>{});publishSharedCard(cardId);status.textContent='Carte cachée et armée : '+cardLabel(cardId)+'. Glisse pour la révéler.';project();if(closeAfter)dialog.close();return true}
   updateSequenceStatus();
   document.getElementById('armForcedCard').addEventListener('click',()=>armCard(choice.value,true));
-  document.getElementById('hideForcedCard').addEventListener('click',()=>{photo.src=backSrc;activeFace=null;overlay.classList.remove('armed','is-visible');status.textContent='Carte cachée et désarmée. Rouvre la régie pour recommencer.';dialog.close()});  document.getElementById('resetNfcOrder').addEventListener('click',()=>{sequenceIndex=0;try{localStorage.setItem(sequenceKey,'0')}catch{}updateSequenceStatus();status.textContent='Ordre NFC remis à la carte 01.'});
+  document.getElementById('hideForcedCard').addEventListener('click',()=>{photo.src=backSrc;activeFace=null;clearSharedCard();overlay.classList.remove('armed','is-visible');status.textContent='Carte cachée et désarmée. Rouvre la régie pour recommencer.';dialog.close()});  document.getElementById('resetNfcOrder').addEventListener('click',()=>{sequenceIndex=0;try{localStorage.setItem(sequenceKey,'0')}catch{}updateSequenceStatus();status.textContent='Ordre NFC remis à la carte 01.'});
   const nfcUrl=new URL(window.location.href);
   if(nfcUrl.searchParams.get('nfc')==='next'){
-    nfcUrl.searchParams.delete('nfc');history.replaceState(null,'',nfcUrl.pathname+nfcUrl.search+nfcUrl.hash);
+    syncToken=nfcUrl.searchParams.get('key')||syncToken;
+    try{if(syncToken)sessionStorage.setItem('asdrick-sync-token',syncToken);localStorage.setItem('asdrick-magician-device','1')}catch{}
+    isMagicianDevice=true;
+    nfcUrl.searchParams.delete('nfc');nfcUrl.searchParams.delete('key');history.replaceState(null,'',nfcUrl.pathname+nfcUrl.search+nfcUrl.hash);
     const next=takeNextSequenceCard();choice.value=next.id;
-    if(armCard(next.id,false))status.textContent='Scan NFC : carte '+String(next.index+1).padStart(2,'0')+' armée — '+cardLabel(next.id)+'.';
-  }
-  let swipeStart=null;
+    if(armCard(next.id,false)){status.textContent='Scan NFC : carte '+String(next.index+1).padStart(2,'0')+' armée — '+cardLabel(next.id)+'.';startTravelOut()}
+  }  let swipeStart=null;
   overlay.addEventListener('pointerdown',e=>{if(busy||(!overlay.classList.contains('armed')&&!overlay.classList.contains('is-visible')))return;e.preventDefault();e.stopPropagation();swipeStart={x:e.clientX,y:e.clientY,id:e.pointerId};try{overlay.setPointerCapture(e.pointerId)}catch{}});
-  overlay.addEventListener('pointerup',async e=>{if(!swipeStart)return;const start=swipeStart;swipeStart=null;if(Math.hypot(e.clientX-start.x,e.clientY-start.y)<28||busy)return;if(overlay.classList.contains('is-visible')){photo.src=backSrc;activeFace=null;overlay.classList.remove('is-visible','armed');status.textContent='Carte cachée et désarmée. Pour recommencer, retourne dans la régie magicien.'}else{busy=true;try{await preloadFace(activeFace);if(!overlay.classList.contains('armed'))return;photo.src=activeFace;overlay.classList.remove('armed');overlay.classList.add('is-visible');status.textContent='Carte révélée. Glisse encore une fois pour la cacher et la désarmer.'}catch{status.textContent='Impossible de charger cette image. Vérifie le dossier images/cartes.'}finally{busy=false}}if(navigator.vibrate)navigator.vibrate(25)});
+  overlay.addEventListener('pointerup',async e=>{if(!swipeStart)return;const start=swipeStart;swipeStart=null;if(Math.hypot(e.clientX-start.x,e.clientY-start.y)<28||busy)return;if(overlay.classList.contains('is-visible')){photo.src=backSrc;activeFace=null;clearSharedCard();overlay.classList.remove('is-visible','armed');status.textContent='Carte cachée et désarmée. Pour recommencer, retourne dans la régie magicien.'}else{busy=true;try{await preloadFace(activeFace);if(!overlay.classList.contains('armed'))return;photo.src=activeFace;overlay.classList.remove('armed');overlay.classList.add('is-visible');status.textContent='Carte révélée. Glisse encore une fois pour la cacher et la désarmer.'}catch{status.textContent='Impossible de charger cette image. Vérifie le dossier images/cartes.'}finally{busy=false}}if(navigator.vibrate)navigator.vibrate(25)});
   overlay.addEventListener('pointercancel',()=>{swipeStart=null});
+  if(syncApiBase&&!isMagicianDevice){syncSpectator();setInterval(syncSpectator,700);document.addEventListener('visibilitychange',syncSpectator)}
   if(photo){photo.addEventListener('load',project);window.addEventListener('resize',project);window.addEventListener('orientationchange',project);if(photo.complete)project()}
+})();
+
+// ASDRICK PWA: installation et cache de l'application.
+(() => {
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const ios = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+  let deferredPrompt = null;
+  let installButton = null;
+
+  function addInstallButton() {
+    if (standalone || installButton || !document.body) return;
+    installButton = document.createElement('button');
+    installButton.type = 'button';
+    installButton.textContent = 'Installer ASDRICK';
+    installButton.setAttribute('aria-label', 'Installer le site officiel ASDRICK comme application');
+    installButton.style.cssText = 'position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:99999;padding:12px 16px;border:1px solid #d5b474;border-radius:8px;background:#78131c;color:#fff4dc;font:600 14px system-ui;box-shadow:0 6px 24px #0009;cursor:pointer';
+    installButton.addEventListener('click', async () => {
+      if (!deferredPrompt) {
+        if (ios) window.alert('Dans Safari, touche Partager, puis « Sur l’ecran d’accueil ».');
+        return;
+      }
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installButton?.remove();
+      installButton = null;
+    });
+    document.body.appendChild(installButton);
+  }
+
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    deferredPrompt = event;
+    addInstallButton();
+  });
+  window.addEventListener('appinstalled', () => {
+    installButton?.remove();
+    installButton = null;
+    deferredPrompt = null;
+  });
+  if (ios && !standalone) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addInstallButton, { once: true });
+    else addInstallButton();
+  }
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {}), { once: true });
+  }
 })();
