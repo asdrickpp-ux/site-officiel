@@ -1,6 +1,6 @@
 Mise à jour de la régie de forçage ASDRICK
 
-Remplace dans ton site les fichiers index.html, app.js et style.css par ceux de cette archive. Ajoute card-faces.js à la racine du site.
+Remplace dans ton site les fichiers index.html, app.js et style.css par ceux de cette archive. Les 52 faces sont intégrées directement dans app.js : aucun quatrième fichier n’est nécessaire.
 
 Le pique ♠ reste à sa place avant ASDRICK et ouvre la régie. Le carreau ♦ après ASDRICK n’a pas été modifié. Code d’accès : 1006.
 
