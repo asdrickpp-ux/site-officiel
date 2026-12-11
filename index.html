@@ -29,7 +29,7 @@
 <form id="regiePinForm"><label class="field">Code d’accès<input id="regiePin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" required placeholder="••••"/></label>
 <p id="regiePinMessage" class="regie-message" role="status" aria-live="polite"></p><button class="bevel" type="submit">Entrer dans la régie</button></form></section>
 <section id="regieControls" hidden><h2>Choisir la carte</h2><p>La carte reste cachée. Premier glissement : elle apparaît. Deuxième glissement : elle se cache et se désarme. Pour recommencer, rouvre la régie et arme une carte.</p>
-<label class="field">Carte à forcer<select id="forcedCardChoice"></select></label>
+<label class="field">Carte à forcer<select id="forcedCardChoice"></select></label><p id="nfcOrderStatus" class="regie-message" aria-live="polite"></p><button class="bevel dark" id="resetNfcOrder" type="button">Repartir de la carte 01</button>
 <details class="regie-calibration"><summary>Régler la position sur la photo</summary><p>Déplace la carte avec ces réglages pour l’aligner sur celle que tu tiens.</p>
 <label class="field">Gauche / droite <input id="forceX" type="range" min="-20" max="20" value="0"/></label>
 <label class="field">Haut / bas <input id="forceY" type="range" min="-20" max="20" value="0"/></label>

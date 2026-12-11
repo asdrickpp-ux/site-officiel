@@ -7,3 +7,7 @@ Le pique reste a sa place avant ASDRICK et ouvre la regie. Le carreau apres ASDR
 Apres avoir arme la carte, le premier glissement affiche la photo correspondante. Le second glissement remet la photo avec les dos et desarme le tour. Apres disparition, les gestes ne font plus rien; il faut rouvrir le pique, entrer le code et armer une carte pour recommencer.
 
 Les images de revelation sont des photos completes fournies par Asdrick. Conserve les autres pages et les images existantes du site, notamment images/portrait.webp.
+
+BAGUE NFC
+
+Ecris sur la bague l'URL de ton site suivie de ?nfc=next (exemple : https://ton-site/index.html?nfc=next). A chaque scan ouvert sur ton telephone, la carte suivante de l'ordre imprimé est armée, mais reste cachée jusqu'au glissement. L'ordre est mémorisé sur ce telephone uniquement. Dans la régie, le bouton Repartir de la carte 01 remet le compteur au début. Sur iPhone, le scan d'un tag URL affiche une notification à toucher pour ouvrir le site.
