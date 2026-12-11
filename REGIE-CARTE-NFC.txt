@@ -1,12 +1,9 @@
-Mise a jour de la regie de forcage ASDRICK
+MISE A JOUR DE LA REGIE ASDRICK
 
-Remplace index.html, app.js et style.css par les fichiers de cette archive. Les 52 faces sont integrees directement dans app.js : aucun fichier supplementaire n'est necessaire.
+Remplace index.html, app.js et style.css par ceux de cette archive. Ajoute le dossier images/cartes fourni dans l'archive a l'interieur du dossier images deja present sur ton site. Il contient les 52 photos completes, avec le nom de chaque carte.
 
-Le pique reste a sa place avant ASDRICK et ouvre la regie avec un vrai bouton tactile. Le carreau apres ASDRICK n'a pas ete modifie. Code d'acces : 1006.
+Le pique reste a sa place avant ASDRICK et ouvre la regie. Le carreau apres ASDRICK n'a pas ete modifie. Code : 1006. Les cartes sont nommees dans le menu (As, 2 a 10, Valet, Dame, Roi; pique, coeur, carreau, trefle).
 
-Apres le code, choisis une face parmi les 52 cartes. Elle reste cachee apres le choix. Premier glissement : la face apparait sur la carte de devant. Deuxieme glissement : elle se cache et se desarme. Apres disparition, les gestes ne font plus rien; il faut rouvrir le pique, entrer le code et armer une nouvelle fois. La face est projetee sur la photo selon le gabarit de la dame de coeur. Les reglages permettent d'ajuster sa position, sa taille et son inclinaison; ils sont memorises sur ce telephone.
+Apres avoir arme la carte, le premier glissement affiche la photo correspondante. Le second glissement remet la photo avec les dos et desarme le tour. Apres disparition, les gestes ne font plus rien; il faut rouvrir le pique, entrer le code et armer une carte pour recommencer.
 
-Conserve le dossier images de ton site et les autres pages HTML. Cette archive contient seulement les fichiers a remplacer ou ajouter.
-
-Credit des faces : JeuxCartes, serie Poker bi (CaJ-PokeRbic), d'apres tfbkny/blackjack. Licence LGPL-3.0. Sources : https://ctan.org/tex-archive/macros/latex/contrib/jeuxcartes et https://github.com/tfbkny/blackjack. Les faces ne sont pas des scans officiels certifies de Bicycle.
-
+Les images de revelation sont des photos completes fournies par Asdrick. Conserve les autres pages et les images existantes du site, notamment images/portrait.webp.
