@@ -1,0 +1,9 @@
+ASDRICK — Site multipage V2
+
+1. Décompressez l’archive.
+2. Sur votre dépôt GitHub Pages, déposez tous les fichiers HTML, style.css, app.js et le dossier images à la racine du dossier publié. Conservez les noms des fichiers.
+3. Ouvrez index.html pour tester localement ou visitez l’URL GitHub Pages.
+
+Le site comporte huit pages indépendantes. Les liens fonctionnent localement et sur GitHub Pages.
+Pour changer l’adresse e-mail, modifiez CONTACT_EMAIL en haut de app.js et remplacez également les adresses de secours dans les fichiers HTML.
+Le formulaire prépare un e-mail ; il n’envoie rien automatiquement. Les visuels sont artistiques. Les mentions légales et les conditions générales doivent être finalisées avant publication commerciale. Les tarifs ont été conservés à l’identique.
