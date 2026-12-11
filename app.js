@@ -70,12 +70,14 @@ form.addEventListener('submit', async e => {
 });
 const toast=document.querySelector('.toast');let toastTimer;function showToast(t){toast.textContent=t;toast.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.hidden=true,3500)}document.getElementById('copyQuote').addEventListener('click',async()=>{if(!form.reportValidity())return;try{await navigator.clipboard.writeText(bodyText());showToast('Demande copiée.')}catch{let t=document.createElement('textarea');t.value=bodyText();booking.append(t);t.select();try{if(document.execCommand('copy'))showToast('Demande copiée.');else showToast('Copiez le texte sélectionné.')}catch{showToast('Copiez le texte sélectionné.')}if(toast.textContent==='Demande copiée.')t.remove()}});
 
-/* Régie de forçage, ouverte par le pique du logo. */
+/* Régie de forçage et carte projetée dans la zone encadrée. */
 (function(){
   const faces=window.ASDRICK_CARD_FACES||{};
   const dialog=document.getElementById('magicianRegie');
   const overlay=document.getElementById('forcedCardOverlay');
-  if(!dialog||!overlay)return;
+  const photo=document.querySelector('.hero-portrait');
+  const stage=document.querySelector('.hero');
+  if(!dialog||!overlay||!stage)return;
   const lock=document.getElementById('regieLock');
   const controls=document.getElementById('regieControls');
   const form=document.getElementById('regiePinForm');
@@ -84,23 +86,43 @@ const toast=document.querySelector('.toast');let toastTimer;function showToast(t
   const choice=document.getElementById('forcedCardChoice');
   const status=document.getElementById('regieStatus');
   const x=document.getElementById('forceX'),y=document.getElementById('forceY'),size=document.getElementById('forceSize'),angle=document.getElementById('forceAngle');
-  const key='asdrick-force-position-v1';
+  const key='asdrick-force-position-v2';
   const ranks={A:'As',J:'Valet',Q:'Dame',K:'Roi'};
   const suits={'♠':'pique','♥':'cœur','♦':'carreau','♣':'trèfle'};
   function parseCard(v){const suit=v.slice(-1),rank=v.slice(0,-1);return{rank,suit}}
-  function order(v){const {rank,suit}=parseCard(v);const r=['A','2','3','4','5','6','7','8','9','10','J','Q','K'].indexOf(rank);const s=['♠','♥','♦','♣'].indexOf(suit);return s*13+r}
+  function order(v){const{rank,suit}=parseCard(v);return ['♠','♥','♦','♣'].indexOf(suit)*13+['A','2','3','4','5','6','7','8','9','10','J','Q','K'].indexOf(rank)}
   Object.keys(faces).sort((a,b)=>order(a)-order(b)).forEach(v=>{const{rank,suit}=parseCard(v),o=document.createElement('option');o.value=v;o.textContent=(ranks[rank]||rank)+' de '+suits[suit];choice.append(o)});
-  function positionDefaults(){return matchMedia('(max-width:720px)').matches?{x:42,y:50,size:68,angle:-8}:{x:16,y:50,size:86,angle:-8}}
-  function applyPosition(){overlay.style.left=x.value+'%';overlay.style.top=y.value+'%';overlay.style.width=size.value+'px';overlay.style.transform='translate(-50%,-50%) rotate('+angle.value+'deg)'}
-  try{const saved=JSON.parse(localStorage.getItem(key)||'null'),p=saved||positionDefaults();x.value=p.x;y.value=p.y;size.value=p.size;angle.value=p.angle}catch{const p=positionDefaults();x.value=p.x;y.value=p.y;size.value=p.size;angle.value=p.angle}
-  [x,y,size,angle].forEach(input=>input.addEventListener('input',()=>{applyPosition();try{localStorage.setItem(key,JSON.stringify({x:+x.value,y:+y.value,size:+size.value,angle:+angle.value}))}catch{}}));
-  applyPosition();
-  function showRegie(){pin.value='';pinMessage.textContent='';lock.hidden=false;controls.hidden=true;dialog.showModal();setTimeout(()=>pin.focus(),80)}
-  document.querySelectorAll('[data-magic-trigger]').forEach(trigger=>{
-    trigger.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();showRegie()});
-    trigger.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();showRegie()}});
-  });
-  form.addEventListener('submit',e=>{e.preventDefault();if(pin.value==='1006'){lock.hidden=true;controls.hidden=false;pinMessage.textContent='';status.textContent='';if(!choice.value)choice.selectedIndex=0}else{pinMessage.textContent='Code incorrect.';pin.select()}});
-  document.getElementById('armForcedCard').addEventListener('click',()=>{const face=faces[choice.value];if(!face){status.textContent='Choisis une carte.';return}overlay.src=face;overlay.classList.add('is-visible');status.textContent='Carte prête.';dialog.close()});
+  function percent(v,fallback){if(!v)return fallback;if(v==='left'||v==='top')return 0;if(v==='center')return .5;if(v==='right'||v==='bottom')return 1;if(v.endsWith('%'))return parseFloat(v)/100;return fallback}
+  function solve(points){
+    const src=[[0,0],[100,0],[100,140],[0,140]],a=[],b=[];
+    for(let i=0;i<4;i++){const [sx,sy]=src[i],[px,py]=points[i];a.push([sx,sy,1,0,0,0,-sx*px,-sy*px]);b.push(px);a.push([0,0,0,sx,sy,1,-sx*py,-sy*py]);b.push(py)}
+    for(let c=0;c<8;c++){let p=c;for(let r=c+1;r<8;r++)if(Math.abs(a[r][c])>Math.abs(a[p][c]))p=r;[a[c],a[p]]=[a[p],a[c]];[b[c],b[p]]=[b[p],b[c]];const q=a[c][c];if(Math.abs(q)<1e-9)return null;for(let j=c;j<8;j++)a[c][j]/=q;b[c]/=q;for(let r=0;r<8;r++)if(r!==c){const f=a[r][c];for(let j=c;j<8;j++)a[r][j]-=f*a[c][j];b[r]-=f*b[c]}}
+    return b;
+  }
+  function project(){
+    if(!photo||!photo.complete||!photo.naturalWidth)return;
+    const ir=photo.getBoundingClientRect(),hr=stage.getBoundingClientRect(),nw=photo.naturalWidth,nh=photo.naturalHeight;
+    const scale=Math.max(ir.width/nw,ir.height/nh),dw=nw*scale,dh=nh*scale;
+    const pos=getComputedStyle(photo).objectPosition.trim().split(/\s+/),px=percent(pos[0],.5),py=percent(pos[1]||pos[0],.5);
+    const ox=(ir.width-dw)*px,oy=(ir.height-dh)*py;
+    const refW=184,refH=254;
+    const normalized=[[56/refW,53/refH],[158/refW,71/refH],[110/refW,173/refH],[8/refW,135/refH]];
+    const points=normalized.map(([u,v])=>[ir.left-hr.left+ox+u*nw*scale,ir.top-hr.top+oy+v*nh*scale]);
+    const cx=points.reduce((s,p)=>s+p[0],0)/4,cy=points.reduce((s,p)=>s+p[1],0)/4;
+    const factor=(Number(size.value)||100)/100,rad=(Number(angle.value)||0)*Math.PI/180,dx=(Number(x.value)||0)*hr.width/100,dy=(Number(y.value)||0)*hr.height/100;
+    const c=Math.cos(rad),s=Math.sin(rad),adjusted=points.map(([px0,py0])=>{const ax=(px0-cx)*factor,ay=(py0-cy)*factor;return[cx+ax*c-ay*s+dx,cy+ax*s+ay*c+dy]});
+    const minX=Math.min(...adjusted.map(p=>p[0])),minY=Math.min(...adjusted.map(p=>p[1]));
+    const matrix=solve(adjusted.map(([px0,py0])=>[px0-minX,py0-minY]));if(!matrix)return;
+    overlay.style.left=minX+'px';overlay.style.top=minY+'px';overlay.style.width='100px';overlay.style.height='140px';
+    overlay.style.transform='matrix3d('+[matrix[0],matrix[3],0,matrix[6],matrix[1],matrix[4],0,matrix[7],0,0,1,0,matrix[2],matrix[5],0,1].join(',')+')';
+  }
+  try{const p=JSON.parse(localStorage.getItem(key)||'null')||{x:0,y:0,size:100,angle:0};x.value=p.x;y.value=p.y;size.value=p.size;angle.value=p.angle}catch{}
+  function savePosition(){project();try{localStorage.setItem(key,JSON.stringify({x:+x.value,y:+y.value,size:+size.value,angle:+angle.value}))}catch{}}
+  [x,y,size,angle].forEach(input=>input.addEventListener('input',savePosition));
+  function openRegie(){if(dialog.open)return;pin.value='';pinMessage.textContent='';lock.hidden=false;controls.hidden=true;dialog.showModal();setTimeout(()=>pin.focus(),80)}
+  document.querySelectorAll('[data-magic-trigger]').forEach(trigger=>trigger.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openRegie()}));
+  form.addEventListener('submit',e=>{e.preventDefault();if(pin.value==='1006'){lock.hidden=true;controls.hidden=false;pinMessage.textContent='';status.textContent=Object.keys(faces).length===52?'':'Faces de cartes indisponibles.';if(!choice.value)choice.selectedIndex=0;project()}else{pinMessage.textContent='Code incorrect.';pin.select()}});
+  document.getElementById('armForcedCard').addEventListener('click',()=>{const face=faces[choice.value];if(!face){status.textContent='Les faces de cartes ne sont pas chargées.';return}overlay.src=face;overlay.classList.add('is-visible');status.textContent='Carte prête.';project();dialog.close()});
   document.getElementById('hideForcedCard').addEventListener('click',()=>{overlay.removeAttribute('src');overlay.classList.remove('is-visible');status.textContent='La carte reste au dos.';dialog.close()});
+  if(photo){photo.addEventListener('load',project);window.addEventListener('resize',project);window.addEventListener('orientationchange',project);if(photo.complete)project()}
 })();
