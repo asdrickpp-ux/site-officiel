@@ -1,9 +1,14 @@
-ASDRICK — Site multipage V2
+ASDRICK — Site multipage V3 : devis directement en ligne
 
-1. Décompressez l’archive.
-2. Sur votre dépôt GitHub Pages, déposez tous les fichiers HTML, style.css, app.js et le dossier images à la racine du dossier publié. Conservez les noms des fichiers.
-3. Ouvrez index.html pour tester localement ou visitez l’URL GitHub Pages.
+1. Décompressez l’archive et remplacez les fichiers du dépôt GitHub Pages par ceux-ci. Conservez le dossier images.
+2. Ouvrez votre site publié, rubrique Contact, puis envoyez une demande de devis de TEST avec vos propres coordonnées (pas celles d’un client).
+3. FormSubmit envoie un e-mail d’activation à ytbasdrick@gmail.com. Vérifiez les spams et cliquez sur le lien d’activation. Ne considérez pas le premier test comme livré.
+4. Envoyez une nouvelle demande de TEST et vérifiez sa réception dans votre boîte mail. Le visiteur reste sur votre site.
 
-Le site comporte huit pages indépendantes. Les liens fonctionnent localement et sur GitHub Pages.
-Pour changer l’adresse e-mail, modifiez CONTACT_EMAIL en haut de app.js et remplacez également les adresses de secours dans les fichiers HTML.
-Le formulaire prépare un e-mail ; il n’envoie rien automatiquement. Les visuels sont artistiques. Les mentions légales et les conditions générales doivent être finalisées avant publication commerciale. Les tarifs ont été conservés à l’identique.
+L’envoi utilise https://formsubmit.co/ajax-documentation et nécessite une connexion Internet. Aucun compte de messagerie n'est nécessaire pour le visiteur. Le service tiers doit être activé et disponible. Les tests de l’interface ne remplacent pas un test de livraison réel.
+
+Le CAPTCHA est désactivé pour permettre l’envoi AJAX sans interruption ; un champ piège invisible limite certains robots, mais ne bloque pas tout le spam.
+Pour changer l’adresse de réception, modifiez CONTACT_EMAIL dans app.js ainsi que les adresses de secours et action des formulaires dans les fichiers HTML, puis réactivez la nouvelle adresse et refaites un test.
+Après activation, vous pouvez remplacer FORM_ENDPOINT par l’URL AJAX utilisant l’identifiant public fourni par FormSubmit.
+
+Les huit pages, le portrait, la biographie corrigée et les tarifs sont conservés. Les mentions légales et les CGV restent à finaliser. La notice de confidentialité indique désormais le traitement par FormSubmit ; elle doit être complétée avec les informations réelles de conservation et de traitement avant publication commerciale.
